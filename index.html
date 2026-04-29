@@ -1,0 +1,413 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>F8 - Pro Luxury Workspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Cairo:wght@400;700&display=swap');
+
+        :root {
+            --gold-primary: #d4af37;
+            --gold-secondary: #f9d976;
+            --dark-black: #0a0a0a;
+            --key-bg-gradient: linear-gradient(180deg, #2c2c2c 0%, #111111 100%);
+            --gold-gradient: linear-gradient(180deg, #f9d976 0%, #d4af37 100%);
+        }
+
+        body {
+            background-color: var(--dark-black);
+            color: #ffffff;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hacker-font { font-family: 'Fira Code', monospace; }
+
+        /* Welcome Animation Styles */
+        #welcome-screen {
+            background: radial-gradient(circle, #1a1a1a 0%, #000 100%);
+            z-index: 100;
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 2px;
+            background: #333;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading-bar::after {
+            content: '';
+            position: absolute;
+            width: 0%;
+            height: 100%;
+            background: var(--gold-primary);
+            animation: load 2s forwards;
+        }
+
+        @keyframes load {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* Editor Area */
+        .editor-container {
+            flex: 1;
+            background: #000;
+            padding: 10px;
+            position: relative;
+        }
+
+        textarea {
+            background: transparent;
+            color: var(--gold-secondary);
+            border: none;
+            outline: none;
+            resize: none;
+            width: 100%;
+            height: 100%;
+            font-family: 'Fira Code', monospace;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        /* Keyboard Styles - Luxury Gold Theme */
+        .luxury-keyboard {
+            background: #000;
+            padding: 4px;
+            border-top: 2px solid var(--gold-primary);
+            user-select: none;
+        }
+
+        .kb-row {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+            margin-bottom: 6px;
+            width: 100%;
+        }
+
+        .key {
+            background: var(--key-bg-gradient);
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 6px;
+            height: 48px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fira Code', monospace;
+            font-size: 16px;
+            position: relative;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+            transition: transform 0.05s;
+            touch-action: manipulation;
+        }
+
+        .key span.hint {
+            font-size: 8px;
+            color: var(--gold-primary);
+            position: absolute;
+            top: 2px;
+            right: 4px;
+        }
+
+        .key:active {
+            background: var(--gold-gradient);
+            color: #000;
+            transform: scale(0.95);
+        }
+
+        .key.gold-action {
+            background: var(--gold-gradient);
+            color: #000;
+            font-weight: bold;
+            border: none;
+        }
+
+        .key.special {
+            background: #222;
+            color: var(--gold-secondary);
+        }
+
+        .key.wide { flex: 1.5; }
+        .key.space-key { flex: 4; }
+
+        /* Shortcuts bar */
+        .shortcuts {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 10px;
+            background: #0a0a0a;
+            scrollbar-width: none;
+        }
+        .shortcuts::-webkit-scrollbar { display: none; }
+
+        .shortcut-btn {
+            background: #1a1a1a;
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-primary);
+            padding: 5px 15px;
+            border-radius: 20px;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .step { display: none; height: 100vh; width: 100%; flex-direction: column; }
+        .step.active { display: flex; }
+
+        /* Matrix Overlay */
+        #matrix-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.1;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-overlay"></canvas>
+
+    <!-- Step 1: Professional Welcome Screen -->
+    <div id="welcome-screen" class="fixed inset-0 flex flex-col items-center justify-center text-center p-8 transition-opacity duration-1000">
+        <div class="mb-6">
+            <h1 class="text-6xl font-bold mb-2 tracking-tighter" style="color: var(--gold-primary); text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);">F8</h1>
+            <p class="hacker-font text-xs tracking-widest text-white/50 uppercase">Security Terminal v4.0</p>
+        </div>
+        
+        <div class="space-y-4">
+            <p class="text-xl font-light">مرحباً بك أيها المبرمج</p>
+            <div class="loading-bar mx-auto"></div>
+            <p id="loading-text" class="text-[10px] hacker-font text-white/40">INITIALIZING ENCRYPTION...</p>
+        </div>
+
+        <button onclick="startApp()" id="start-btn" class="mt-12 px-10 py-3 border border-[#d4af37] text-[#d4af37] rounded-full font-bold opacity-0 transition-opacity duration-500">
+            ابدأ الجلسة
+        </button>
+    </div>
+
+    <!-- Step 2: Main Workspace -->
+    <div id="main-app" class="step">
+        <!-- Top Toolbar -->
+        <div class="flex justify-between items-center p-4 bg-black">
+            <div class="flex gap-2">
+                <div class="w-3 h-3 rounded-full bg-red-600 shadow-lg"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-600 shadow-lg"></div>
+                <div class="w-3 h-3 rounded-full bg-green-600 shadow-lg"></div>
+            </div>
+            <h2 class="hacker-font text-[10px] text-white/40">SESSION_ID: F8-9920X</h2>
+            <button onclick="goToExport()" class="text-black bg-[#d4af37] px-4 py-1 rounded-full text-xs font-bold">تصدير</button>
+        </div>
+
+        <!-- Shortcuts -->
+        <div class="shortcuts">
+            <button class="shortcut-btn" onclick="insert('function ', 0)">function</button>
+            <button class="shortcut-btn" onclick="insert('const ', 0)">const</button>
+            <button class="shortcut-btn" onclick="insert('console.log()', 1)">console.log</button>
+            <button class="shortcut-btn" onclick="insert('if () {}', 4)">if condition</button>
+            <button class="shortcut-btn" onclick="insert('for () {}', 4)">for loop</button>
+            <button class="shortcut-btn" onclick="insert('async ', 0)">async</button>
+        </div>
+
+        <!-- Editor -->
+        <div class="editor-container">
+            <textarea id="editor" dir="ltr" spellcheck="false" placeholder="// الكود الخاص بك يظهر هنا..." readonly></textarea>
+        </div>
+
+        <!-- Custom Luxury Keyboard -->
+        <div class="luxury-keyboard">
+            <!-- Numbers Row -->
+            <div class="kb-row">
+                <div class="key special" onclick="insert('1')">1</div>
+                <div class="key special" onclick="insert('2')">2</div>
+                <div class="key special" onclick="insert('3')">3</div>
+                <div class="key special" onclick="insert('4')">4</div>
+                <div class="key special" onclick="insert('5')">5</div>
+                <div class="key special" onclick="insert('6')">6</div>
+                <div class="key special" onclick="insert('7')">7</div>
+                <div class="key special" onclick="insert('8')">8</div>
+                <div class="key special" onclick="insert('9')">9</div>
+                <div class="key special" onclick="insert('0')">0</div>
+            </div>
+
+            <!-- QWERTY Row 1 -->
+            <div class="kb-row">
+                <div class="key" onclick="insert('q')">q</div>
+                <div class="key" onclick="insert('w')">w</div>
+                <div class="key" onclick="insert('e')">e</div>
+                <div class="key" onclick="insert('r')">r</div>
+                <div class="key" onclick="insert('t')">t</div>
+                <div class="key" onclick="insert('y')">y</div>
+                <div class="key" onclick="insert('u')">u</div>
+                <div class="key" onclick="insert('i')">i</div>
+                <div class="key" onclick="insert('o')">o</div>
+                <div class="key" onclick="insert('p')">p</div>
+            </div>
+
+            <!-- QWERTY Row 2 -->
+            <div class="kb-row">
+                <div class="key" onclick="insert('a')">a</div>
+                <div class="key" onclick="insert('s')">s</div>
+                <div class="key" onclick="insert('d')">d</div>
+                <div class="key" onclick="insert('f')">f</div>
+                <div class="key" onclick="insert('g')">g</div>
+                <div class="key" onclick="insert('h')">h</div>
+                <div class="key" onclick="insert('j')">j</div>
+                <div class="key" onclick="insert('k')">k</div>
+                <div class="key" onclick="insert('l')">l</div>
+            </div>
+
+            <!-- QWERTY Row 3 -->
+            <div class="kb-row">
+                <div class="key special wide" onclick="toggleShift()">Shift</div>
+                <div class="key" onclick="insert('z')">z</div>
+                <div class="key" onclick="insert('x')">x</div>
+                <div class="key" onclick="insert('c')">c</div>
+                <div class="key" onclick="insert('v')">v</div>
+                <div class="key" onclick="insert('b')">b</div>
+                <div class="key" onclick="insert('n')">n</div>
+                <div class="key" onclick="insert('m')">m</div>
+                <div class="key special wide" onclick="backspace()">DEL</div>
+            </div>
+
+            <!-- Bottom Row -->
+            <div class="kb-row">
+                <div class="key special" onclick="insert('{')">{</div>
+                <div class="key special" onclick="insert('}')">}</div>
+                <div class="key special" onclick="insert('(', 0)">(</div>
+                <div class="key space-key" onclick="insert(' ')">SPACE</div>
+                <div class="key special" onclick="insert(')', 0)">)</div>
+                <div class="key special" onclick="insert(';', 0)">;</div>
+                <div class="key gold-action wide" onclick="insert('\n', 0)">ENTER</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Step -->
+    <div id="export-screen" class="step items-center justify-center p-6 text-center">
+        <h3 class="text-2xl mb-4 font-bold" style="color: var(--gold-primary)">اكتملت المهمة</h3>
+        <div class="w-full bg-[#111] p-4 rounded-xl border border-[#333] mb-6 overflow-auto max-h-[40vh]" dir="ltr">
+            <pre id="code-output" class="hacker-font text-xs text-white/80 text-left"></pre>
+        </div>
+        <button onclick="copyCode()" class="w-full py-4 bg-[#d4af37] text-black font-bold rounded-xl mb-4">نسخ الكود</button>
+        <button onclick="document.getElementById('export-screen').classList.remove('active'); document.getElementById('main-app').classList.add('active');" class="text-white/40">رجوع للتعديل</button>
+    </div>
+
+    <script>
+        let isShift = false;
+
+        // Welcome Screen Logic
+        window.onload = () => {
+            const loadingMsgs = ["LOADING MODULES...", "ESTABLISHING SECURE CONNECTION...", "DECRYPTING ASSETS...", "READY."];
+            let i = 0;
+            const interval = setInterval(() => {
+                document.getElementById('loading-text').innerText = loadingMsgs[i];
+                i++;
+                if(i >= loadingMsgs.length) {
+                    clearInterval(interval);
+                    document.getElementById('start-btn').style.opacity = '1';
+                }
+            }, 600);
+        };
+
+        function startApp() {
+            document.getElementById('welcome-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('welcome-screen').style.display = 'none';
+                document.getElementById('main-app').classList.add('active');
+            }, 1000);
+        }
+
+        // Matrix Background
+        const canvas = document.getElementById('matrix-overlay');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const columns = Math.floor(canvas.width / 20);
+        const drops = Array(columns).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0,0,0,0.05)';
+            ctx.fillRect(0,0,canvas.width, canvas.height);
+            ctx.fillStyle = '#d4af37';
+            ctx.font = '15px monospace';
+            drops.forEach((y, i) => {
+                const text = String.fromCharCode(Math.random() * 128);
+                ctx.fillText(text, i * 20, y * 20);
+                if(y * 20 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+        setInterval(drawMatrix, 50);
+
+        // Editor Logic
+        const editor = document.getElementById('editor');
+
+        function insert(char, moveBack = 0) {
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            let val = isShift ? char.toUpperCase() : char;
+            
+            editor.value = editor.value.substring(0, start) + val + editor.value.substring(end);
+            const newPos = start + val.length - moveBack;
+            editor.setSelectionRange(newPos, newPos);
+            editor.scrollTop = editor.scrollHeight;
+        }
+
+        function backspace() {
+            const start = editor.selectionStart;
+            if(start > 0) {
+                editor.value = editor.value.substring(0, start - 1) + editor.value.substring(start);
+                editor.setSelectionRange(start - 1, start - 1);
+            }
+        }
+
+        function toggleShift() {
+            isShift = !isShift;
+            document.querySelectorAll('.key').forEach(k => {
+                if(k.innerText.length === 1 && /[a-z]/i.test(k.innerText)) {
+                    k.innerText = isShift ? k.innerText.toUpperCase() : k.innerText.toLowerCase();
+                }
+            });
+        }
+
+        function goToExport() {
+            document.getElementById('main-app').classList.remove('active');
+            document.getElementById('export-screen').classList.add('active');
+            document.getElementById('code-output').innerText = editor.value || "// لا يوجد كود";
+        }
+
+        function copyCode() {
+            const text = editor.value;
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            alert("تم النسخ بنجاح!");
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
+
+```
